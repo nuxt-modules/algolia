@@ -1,9 +1,13 @@
-import { SearchClient } from 'algoliasearch/lite'
+import type { SearchClient } from 'algoliasearch/lite'
+import type { RecommendClient } from '@algolia/recommend'
+import type { Plugin } from '#app'
 import { defineNuxtPlugin, useRuntimeConfig } from '#imports'
 import { createInMemoryCache } from '@algolia/cache-in-memory';
 import { createFetchRequester } from '@algolia/requester-fetch';
 
-export default defineNuxtPlugin(async (nuxtApp) => {
+// The explicit type keeps the generated `plugin.d.ts` from falling back to `any`,
+// which would turn the injections of all other plugins into `unknown`
+const plugin: Plugin<{ algolia: SearchClient, algoliaRecommend?: RecommendClient }> = defineNuxtPlugin(async (nuxtApp) => {
   const { applicationId, apiKey, lite, recommend, cache } = useRuntimeConfig().public.algolia
 
   // Have to import algoliasearch directly from esm.browser because algoliasearch by default provides umd.js file which causes Nuxt to throw error
@@ -21,3 +25,5 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     nuxtApp.provide('algoliaRecommend', algoliaRecommend(applicationId, apiKey))
   }
 })
+
+export default plugin
